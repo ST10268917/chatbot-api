@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Distributed Systems",
+    "body": "Covers consensus (Raft/Paxos), replication, partitioning, CAP theorem, eventual consistency, cloud primitives, and failure handling across nodes."
+  },
+  {
+    "title": "Cybersecurity",
+    "body": "Threat modeling, authentication/authorization, cryptography basics, secure coding, OWASP Top 10, network security, incident response."
+  },
+  {
+    "title": "Human-Computer Interaction",
+    "body": "User research, prototyping, usability, accessibility, information architecture, and UX evaluation methods."
+  },
+  {
+    "title": "Compilers & PL",
+    "body": "Lexing, parsing, ASTs, semantic analysis, type systems, optimization, code generation, and runtimes/VMs."
+  },
+  {
+    "title": "Parallel & High-Performance Computing",
+    "body": "Multithreading, SIMD, GPGPU (CUDA/OpenCL), MPI, and performance profiling across architectures."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "title": "HTTP/3 (QUIC)",
+    "body": "Runs over QUIC (UDP). Reduces head-of-line blocking and improves TLS handshake performance; great for mobile/web latency."
+  },
+  {
+    "title": "TLS 1.3",
+    "body": "Modern transport security with fewer round trips and stronger cipher suites by default; deprecates legacy algorithms."
+  },
+  {
+    "title": "OAuth 2.1 / OIDC",
+    "body": "Delegated auth + identity layer for modern apps. Use PKCE for public clients; prefer short-lived access tokens and refresh tokens with rotation."
+  },
+  {
+    "title": "gRPC",
+    "body": "HTTP/2-based RPC with protobuf schemas, bi-directional streaming, strong typing, and codegen for many languages."
+  },
+  {
+    "title": "WebAuthn / FIDO2",
+    "body": "Phishing-resistant authentication using platform or roaming authenticators; replaces passwords with passkeys."
+  }
+]

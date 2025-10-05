@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Data Structures & Algorithms",
+    "product_line": "Core CS: arrays, linked lists, stacks/queues, trees/graphs, sorting, greedy/DP, complexity analysis.",
+    "duration_weeks": 10,
+    "difficulty": "Intermediate",
+    "topics": ["Complexity", "Recursion", "Trees", "Graphs", "Dynamic Programming"]
+  },
+  {
+    "name": "Computer Networks",
+    "product_line": "TCP/IP model, routing, switching, HTTP/2 & HTTP/3, TLS, QUIC, DNS, CDNs, performance & reliability.",
+    "duration_weeks": 8,
+    "difficulty": "Intermediate",
+    "topics": ["TCP", "UDP", "TLS", "HTTP/3", "BGP", "DNS"]
+  },
+  {
+    "name": "Databases & SQL",
+    "product_line": "Relational design, normalization, indexing, transactions/ACID, query planning, NoSQL overview.",
+    "duration_weeks": 8,
+    "difficulty": "Beginner–Intermediate",
+    "topics": ["ERDs", "Normalization", "Indexes", "Transactions", "NoSQL"]
+  },
+  {
+    "name": "Operating Systems",
+    "product_line": "Processes/threads, scheduling, memory/virtual memory, filesystems, I/O, synchronization, deadlocks.",
+    "duration_weeks": 9,
+    "difficulty": "Advanced",
+    "topics": ["Concurrency", "Paging", "File Systems", "Locks", "Schedulers"]
+  },
+  {
+    "name": "Software Engineering & DevOps",
+    "product_line": "Requirements, design patterns, testing, CI/CD, containers, IaC, observability, agile practices.",
+    "duration_weeks": 8,
+    "difficulty": "Intermediate",
+    "topics": ["UML", "Testing", "CI/CD", "Docker", "Kubernetes", "Git"]
+  },
+  {
+    "name": "AI/ML Foundations",
+    "product_line": "Supervised/unsupervised learning, feature engineering, model evaluation, intro deep learning & LLMs.",
+    "duration_weeks": 10,
+    "difficulty": "Intermediate",
+    "topics": ["Regression", "Classification", "Clustering", "NNs", "LLMs"]
+  }
+]

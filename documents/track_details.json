@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Data Structures & Algorithms",
+    "description": "Master the building blocks and problem-solving patterns used in technical interviews and real systems.",
+    "details": [
+      { "heading": "Module 1", "body": "Complexity, arrays, strings, hashing, sliding window." },
+      { "heading": "Module 2", "body": "Linked lists, stacks/queues, recursion, divide & conquer." },
+      { "heading": "Module 3", "body": "Trees/tries, graphs (BFS/DFS), shortest paths, DP." }
+    ],
+    "prerequisites": ["Basic programming", "Discrete math basics"],
+    "outcomes": ["Analyze time/space", "Select appropriate data structures", "Design efficient solutions"],
+    "best_suited_for": "Students preparing interviews; engineers strengthening fundamentals."
+  },
+  {
+    "name": "Computer Networks",
+    "description": "From physical links up to application protocols—how the internet moves your packets securely and fast.",
+    "details": [
+      { "heading": "Foundations", "body": "Encapsulation, addressing, routing, NAT, IPv4 vs IPv6." },
+      { "heading": "Transport & Security", "body": "TCP/UDP, congestion control, TLS 1.3, QUIC." },
+      { "heading": "Apps & Performance", "body": "HTTP/2/3, DNS, caching, CDNs, latency optimization." }
+    ],
+    "prerequisites": ["Programming 101"],
+    "outcomes": ["Troubleshoot network issues", "Secure traffic", "Optimize web delivery"],
+    "best_suited_for": "Backend/web/mobile devs; SREs; security learners."
+  },
+  {
+    "name": "Databases & SQL",
+    "description": "Design robust schemas, write efficient queries, and understand transactions and isolation.",
+    "details": [
+      { "heading": "Modeling", "body": "ER modeling, normalization, entity/relationship design." },
+      { "heading": "Performance", "body": "Indexes, execution plans, caching, partitioning." },
+      { "heading": "Transactions", "body": "ACID, isolation levels, deadlocks, replication." }
+    ],
+    "prerequisites": ["Basic programming"],
+    "outcomes": ["Design schemas", "Tune queries", "Guarantee data integrity"],
+    "best_suited_for": "Full-stack and backend devs, analysts."
+  },
+  {
+    "name": "Operating Systems",
+    "description": "What happens between your code and the hardware; write concurrent programs safely.",
+    "details": [
+      { "heading": "Processes & Threads", "body": "Scheduling, IPC, context switches." },
+      { "heading": "Memory", "body": "Virtual memory, paging, segmentation." },
+      { "heading": "Files & I/O", "body": "File systems, device drivers, buffering, caching." }
+    ],
+    "prerequisites": ["DSA", "C/low-level exposure helpful"],
+    "outcomes": ["Reason about concurrency", "Debug perf issues", "Understand system calls"],
+    "best_suited_for": "Systems/embedded/SRE tracks."
+  }
+]

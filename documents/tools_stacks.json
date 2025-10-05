@@ -1,0 +1,22 @@
+[
+  {
+    "title": "MERN Stack",
+    "body": "MongoDB, Express, React, Node.js. Rapid prototyping, JSON-first APIs, ubiquitous JS; watch schema discipline and indexing."
+  },
+  {
+    "title": "LAMP Stack",
+    "body": "Linux, Apache, MySQL, PHP. Mature hosting ecosystem; strong for CMS/e-commerce; ensure PHP hardening and caching."
+  },
+  {
+    "title": "Android (Kotlin + Jetpack)",
+    "body": "MVVM with ViewModel/LiveData/Flow, Room, Retrofit/OkHttp, Hilt for DI, Jetpack Compose UI; Play Integrity & SafetyNet."
+  },
+  {
+    "title": "DevOps Tooling",
+    "body": "GitHub Actions/CircleCI, Docker, Kubernetes, Helm, Terraform. Observability: Prometheus/Grafana, OpenTelemetry, ELK."
+  },
+  {
+    "title": "Data & ML",
+    "body": "Python, Pandas, scikit-learn, PyTorch/TensorFlow, Airflow, MLflow, vector DBs for RAG (pgvector, Pinecone, Weaviate)."
+  }
+]

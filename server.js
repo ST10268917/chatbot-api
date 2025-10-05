@@ -3,108 +3,110 @@ import express from 'express';
 import cors from 'cors';
 import { CohereClient } from 'cohere-ai';
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Cohere client
 const cohere = new CohereClient({
   token: process.env.COHERE_API_KEY
 });
-// DO NOT CHANGE
+
+// Cache file for embeddings
 const EMBEDDINGS_FILE = './documents/embeddings.json';
 
+// ----- Similarity helpers -----
 function cosineSimilarity(vecA, vecB) {
-  const dotProduct = vecA.reduce((sum, a, idx) => sum + a * vecB[idx], 0);
-  const magA = Math.sqrt(vecA.reduce((sum, a) => sum + a * a, 0));
-  const magB = Math.sqrt(vecB.reduce((sum, b) => sum + b * b, 0));
-  return dotProduct / (magA * magB);
+  const dot = vecA.reduce((sum, a, i) => sum + a * vecB[i], 0);
+  const magA = Math.sqrt(vecA.reduce((s, a) => s + a * a, 0));
+  const magB = Math.sqrt(vecB.reduce((s, b) => s + b * b, 0));
+  return dot / (magA * magB || 1);
 }
 
 function getTopKDocuments(queryEmbedding, documents, k = 5) {
-  const similarities = documents.map(doc => ({
+  const sims = documents.map(doc => ({
     doc,
     score: cosineSimilarity(queryEmbedding, doc.embedding)
   }));
-
-  similarities.sort((a, b) => b.score - a.score);
-  return similarities.slice(0, k).map(item => item.doc);
+  sims.sort((a, b) => b.score - a.score);
+  return sims.slice(0, k).map(s => s.doc);
 }
-//upload YOUR OWN DOICUMENTS HERE
+
+// Ensure /documents exists
+if (!fsSync.existsSync('./documents')) {
+  fsSync.mkdirSync('./documents', { recursive: true });
+}
+
+// ----- Load IT/CS documents -----
 async function loadDocuments() {
   const files = [
-    './documents/tour_details.json',
-    './documents/tours.json',
-    './documents/rest_countries.json',
-    './documents/unesco_sites.json',
-    './documents/merged_countries.json'
+    './documents/track_details.json',
+    './documents/tracks.json',
+    './documents/standards_protocols.json',
+    './documents/tools_stacks.json',
+    './documents/cs_domains.json'
   ];
 
   const documents = [];
-//change to fit your documents
-  /*
+
   for (const file of files) {
     try {
       const content = await fs.readFile(file, 'utf-8');
       const json = JSON.parse(content);
 
-      if (file.includes('tour_details')) {
-        json.forEach(tour => {
-          const detailsSnippet = tour.details?.map(d => d.body).join(' ') || '';
+      if (file.includes('tracks.json')) {
+        json.forEach(track => {
+          const extraTopics = Array.isArray(track.topics)
+            ? ` Topics: ${track.topics.join(', ')}`
+            : '';
           documents.push({
-            id: `tour_details_${tour.name}`,
+            id: `tracks_${track.name}`,
             data: {
-              title: tour.name,
-              snippet: (tour.description || '') + ' ' + detailsSnippet
+              title: track.name,
+              snippet: `${track.product_line || ''}${extraTopics}`.slice(0, 8000)
             }
           });
         });
-      } else if (file.includes('tours')) {
-        json.forEach(tour => {
+      } else if (file.includes('track_details.json')) {
+        json.forEach(track => {
+          const detailsSnippet = Array.isArray(track.details)
+            ? track.details.map(d => d.body).join(' ')
+            : '';
+          const outcomesSnippet = Array.isArray(track.outcomes)
+            ? ` Outcomes: ${track.outcomes.join(', ')}`
+            : '';
           documents.push({
-            id: `tours_${tour.name}`,
+            id: `track_details_${track.name}`,
             data: {
-              title: tour.name,
-              snippet: tour.product_line || ''
+              title: track.name,
+              snippet: `${track.description || ''} ${detailsSnippet}${outcomesSnippet}`.slice(0, 8000)
             }
           });
         });
-      } else if (file.includes('rest_countries')) {
-        json.forEach(country => {
-          const languageList = Object.values(country.languages || {}).join(', ');
+      } else if (
+        file.includes('cs_domains.json') ||
+        file.includes('standards_protocols.json') ||
+        file.includes('tools_stacks.json')
+      ) {
+        json.forEach(item => {
           documents.push({
-            id: `rest_countries_${country.name?.common}`,
+            id: `${path.basename(file, '.json')}_${item.title}`,
             data: {
-              title: country.name?.common || '',
-              snippet: `Official Name: ${country.name?.official}. Capital: ${country.capital?.[0] || ''}. Region: ${country.region}. Subregion: ${country.subregion}. Population: ${country.population}. Languages: ${languageList}. Area: ${country.area} sq km.`
-            }
-          });
-        });
-      } else if (file.includes('unesco_sites')) {
-        json.query?.row?.forEach(site => {
-          documents.push({
-            id: `unesco_sites_${site.site}`,
-            data: {
-              title: site.site || '',
-              snippet: site.short_description?.replace(/<[^>]+>/g, '') || ''
-            }
-          });
-        });
-      } else if (file.includes('merged_countries')) {
-        json.forEach(country => {
-          documents.push({
-            id: `merged_countries_${country.name}`,
-            data: {
-              title: country.name || '',
-              snippet: `Capital: ${country.capital}, Region: ${country.region}, Population: ${country.population}, Language: ${country.language}, Currency: ${country.currency}`
+              title: item.title || '',
+              snippet: (item.body || '').slice(0, 8000)
             }
           });
         });
       }
-*/
     } catch (err) {
-      console.error(`Error reading ${file}:`, err);
+      if (err.code === 'ENOENT') {
+        console.warn(`Skipped missing file: ${file}`);
+      } else {
+        console.error(`Error reading ${file}:`, err);
+      }
     }
   }
 
@@ -112,53 +114,54 @@ async function loadDocuments() {
   return documents;
 }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+// Sleep helper to avoid rate limits during embedding
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+// Embed documents in batches
 async function embedDocumentsInBatches(documents, batchSize = 96) {
-  const allEmbeddings = [];
+  if (!documents.length) return [];
+  const all = [];
+  const total = Math.ceil(documents.length / batchSize);
 
   for (let i = 0; i < documents.length; i += batchSize) {
     const batch = documents.slice(i, i + batchSize);
-    console.log(`Embedding batch ${i / batchSize + 1} of ${Math.ceil(documents.length / batchSize)}...`);
+    console.log(`Embedding batch ${i / batchSize + 1} of ${total}...`);
 
-    const response = await cohere.embed({
-      texts: batch.map(doc => `${doc.data.title}. ${doc.data.snippet}`),
+    const resp = await cohere.embed({
+      texts: batch.map(d => `${d.data.title}. ${d.data.snippet}`),
       model: 'embed-multilingual-v3.0',
       input_type: 'search_document'
     });
 
-    allEmbeddings.push(...response.embeddings);
+    all.push(...resp.embeddings);
     await sleep(10000);
   }
-
-  return allEmbeddings;
+  return all;
 }
 
+// Save/load cached embeddings
 async function saveEmbeddingsToFile(documents) {
-  const embeddingsData = documents.map(doc => ({
-    id: doc.id,
-    title: doc.data.title,
-    snippet: doc.data.snippet,
-    embedding: doc.embedding
+  const data = documents.map(d => ({
+    id: d.id,
+    title: d.data.title,
+    snippet: d.data.snippet,
+    embedding: d.embedding
   }));
-
-  await fs.writeFile(EMBEDDINGS_FILE, JSON.stringify(embeddingsData, null, 2), 'utf-8');
+  await fs.writeFile(EMBEDDINGS_FILE, JSON.stringify(data, null, 2), 'utf-8');
   console.log(`Embeddings saved to ${EMBEDDINGS_FILE}`);
 }
 
 async function loadEmbeddingsFromFile() {
   try {
     const content = await fs.readFile(EMBEDDINGS_FILE, 'utf-8');
-    const embeddingsData = JSON.parse(content);
-    console.log(`Loaded ${embeddingsData.length} embeddings from ${EMBEDDINGS_FILE}`);
-    return embeddingsData.map(item => ({
-      id: item.id,
-      data: { title: item.title, snippet: item.snippet },
-      embedding: item.embedding
+    const arr = JSON.parse(content);
+    console.log(`Loaded ${arr.length} embeddings from ${EMBEDDINGS_FILE}`);
+    return arr.map(x => ({
+      id: x.id,
+      data: { title: x.title, snippet: x.snippet },
+      embedding: x.embedding
     }));
-  } catch (err) {
+  } catch {
     console.warn('No existing embeddings file found. Will compute embeddings.');
     return null;
   }
@@ -166,82 +169,79 @@ async function loadEmbeddingsFromFile() {
 
 let cachedDocuments = [];
 
+// Init on boot
 async function initializeDocuments() {
   cachedDocuments = await loadEmbeddingsFromFile();
   if (!cachedDocuments) {
-    const documents = await loadDocuments();
-
+    const docs = await loadDocuments();
+    if (!docs.length) {
+      console.warn('No documents found. Will answer without grounding until docs are added.');
+      cachedDocuments = [];
+      return;
+    }
     console.log('Embedding documents...');
-    const allEmbeddings = await embedDocumentsInBatches(documents);
-
-    allEmbeddings.forEach((embedding, i) => {
-      documents[i].embedding = embedding;
-    });
-
-    await saveEmbeddingsToFile(documents);
-    cachedDocuments = documents;
+    const embeddings = await embedDocumentsInBatches(docs);
+    embeddings.forEach((e, i) => { docs[i].embedding = e; });
+    await saveEmbeddingsToFile(docs);
+    cachedDocuments = docs;
     console.log('Embeddings ready.');
   }
 }
-
-// Initialize on server start
 initializeDocuments();
 
+// Health/stats
+app.get('/', (_req, res) => res.send('Chatbot API is up'));
+app.get('/stats', (_req, res) => res.json({ documents: cachedDocuments.length || 0 }));
+
+// Grounded chat
 app.post('/generate', async (req, res) => {
   const { prompt } = req.body;
-
-  if (!prompt) {
-    return res.status(400).json({ error: 'Prompt is required' });
-  }
+  if (!prompt) return res.status(400).json({ error: 'Prompt is required' });
 
   try {
-    console.log(`Embedding user prompt...`);
+    // Query embedding should use 'search_query'
     const embedResponse = await cohere.embed({
       texts: [prompt],
       model: 'embed-multilingual-v3.0',
-      input_type: 'search_document'
+      input_type: 'search_query'
     });
-
     const queryEmbedding = embedResponse.embeddings[0];
 
-    const topDocuments = getTopKDocuments(queryEmbedding, cachedDocuments, 10);
-
-    console.log(`Retrieved top ${topDocuments.length} documents.`);
+    const topDocuments = cachedDocuments.length
+      ? getTopKDocuments(queryEmbedding, cachedDocuments, 10)
+      : [];
 
     const response = await cohere.chat({
-      model: 'command-r-plus',
+      model: 'command-a-03-2025',
       message: prompt,
       documents: topDocuments.map(doc => ({
         text: `${doc.data.title}. ${doc.data.snippet}`
       })),
-      //CHANGE THIS TO FIT THE CONTEXT OG YOUR APP
-      preamble: 'You are a professional and friendly expert travel assistant named Y-TravelBot, working for Y-Travels. You must answer the users questions using ONLY the information provided in the documents below whenever possible. If a topic is not covered by the documents, you may use your own knowledge — but ONLY in the domain of travel and tourism. Stay strictly within this domain: travel, countries, cities, attractions, history, geography, local cuisine, culture, and things to do. DO NOT provide information about politics, economics, safety advice, or unrelated topics. Always write in a helpful, engaging tone suitable for a travel website audience. If country or place not refered to in documents please tell user to click generate itinerary in the nav bar',
+      preamble:
+        'You are a professional, friendly IT & Computer Science expert. Prefer the provided documents for answers. If you must go beyond them, stay strictly within IT/CS (algorithms, systems, networks, databases, security, software engineering, AI/ML). Provide clear, concise, and practical explanations for students and developers.',
       temperature: 0.3
     });
-
-    console.log('Cohere chat response:', JSON.stringify(response, null, 2));
 
     res.json({
       text: response.text,
       citations: response.citations ?? []
     });
-
   } catch (err) {
     console.error('Error communicating with Cohere API:', err);
     res.status(500).json({ error: 'Cohere request failed' });
   }
 });
 
+// Demo itinerary endpoint repurposed for study plans
 app.post('/holiday', async (req, res) => {
   const { userInput } = req.body;
-
   try {
     const response = await cohere.chat({
-      message: `Generate a holiday itinerary based on this request: "${userInput}". Format the response as Day-wise itinerary.`,
+      model: 'command-a-03-2025',
+      message: `Create a day-by-day IT/CS study itinerary based on: "${userInput}". Include topics and quick practice tasks.`,
       temperature: 0.7,
       max_tokens: 1000
     });
-
     res.json({ itinerary: response.text });
   } catch (err) {
     console.error('Error:', err);
@@ -249,6 +249,8 @@ app.post('/holiday', async (req, res) => {
   }
 });
 
-app.listen(5000, () => {
-  console.log('Listening on http://localhost:5000');
+// Use Render's port
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Listening on http://localhost:${PORT}`);
 });
